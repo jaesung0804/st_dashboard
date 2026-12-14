@@ -8,4 +8,4 @@ const target=new URL(stock?'investment/':'research/',location.href);
 if(stock)target.searchParams.set('q',stock.slice(0,100));else target.hash=location.hash;
 location.replace(target.href);})();</script>
 <noscript><meta http-equiv="refresh" content="0;url=research/"></noscript></head>
-<body><p><a href="research/">대표 모형·최신 실험</a> · <a href="portfolio/">가상 포트폴리오</a> · <a href="investment/">장기 투자 후보 찾기</a></p></body></html>
+<body><p><a href="research/">대표 모형·최신 실험</a> · <a href="investment/">장기 투자 후보 찾기</a></p></body></html>
