@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 from dashboard_theme import decorate_theme, theme_head_script
-VERSION = "20261215-nav-direct"
+VERSION = "20261215-shared-layout"
 ASSETS = Path(__file__).resolve().parent / "dashboard_web"
 
 def header(prefix: str, active: str, theme: str = "") -> str:
@@ -42,8 +42,6 @@ def decorate(text: str, relative: str) -> str:
     local = ""
     if relative == "portfolio/index.html":
         local = '<details class="st-section-nav"><summary>포트폴리오 목차</summary><nav aria-label="포트폴리오 목차"><a href="#account">가상 계좌</a><a href="#readiness">운용 준비</a><a href="#evidence">검증 결과</a><a href="model.html">모델 구조</a></nav></details>'
-    elif relative == "investment/index.html":
-        local = '<details class="st-section-nav"><summary>후보 선별 목차</summary><nav aria-label="후보 선별 목차"><a href="#comparison">종목 탐색</a><a href="#validation">검증 결과</a><a href="#method">산정 기준</a></nav></details>'
     if already_shared:
         local = ""
     if old_header:
@@ -79,6 +77,31 @@ def decorate(text: str, relative: str) -> str:
                   '이전 가상계좌 기록 · 최신 모형의 운용 성과가 아닙니다 · 최신 실험 보기</a></aside>')
         text = re.sub(r'<aside class="st-lab-teaser" data-st-lab-teaser="v1">.*?</aside>', '', text, flags=re.S)
         text = re.sub(r'(<main\b[^>]*>)', lambda match: match.group(1) + teaser, text, count=1)
+    panels = {
+        "research/index.html": ("research", "lab-hero"),
+        "investment/index.html": ("investment", "investment-intro"),
+        "papers/index.html": ("papers", "papers-intro"),
+    }
+    if relative in panels:
+        panel, hero = panels[relative]
+        text = re.sub(r' data-st-primary-panel="[^"]+"', '', text)
+        text = re.sub(r'(<main\b[^>]*)(>)', lambda m: m.group(1) + f' data-st-primary-panel="{panel}">', text, count=1)
+        text = text.replace(f'<section class="{hero} st-tab-hero">', f'<section class="{hero}">')
+        text = text.replace(f'<section class="{hero}">', f'<section class="{hero} st-tab-hero">', 1)
+        if panel == "investment":
+            # Retire the detached legacy menu and use the same in-content row as research.
+            text = re.sub(r'<details class="st-section-nav"><summary>후보 선별 목차</summary>.*?</details>', '', text, flags=re.S)
+            text = re.sub(r'<nav class="lab-jumps" data-st-candidate-jumps="v1".*?</nav>', '', text, flags=re.S)
+            row = ('<nav class="lab-jumps" data-st-candidate-jumps="v1" aria-label="장기 후보 목차">'
+                   '<a href="#comparison">종목 탐색</a><a href="#validation">검증 결과</a><a href="#method">산정 기준</a></nav>')
+            text = re.sub(r'(</section>)(\s*<div class="research-notice">)', lambda m: m.group(1) + row + m.group(2), text, count=1)
+        if panel == "papers":
+            text = re.sub(r'<nav class="lab-jumps" data-st-paper-jumps="v1".*?</nav>', '', text, flags=re.S)
+            text = text.replace('<section class="paper-tracks"', '<section id="research-tracks" class="paper-tracks"')
+            row = ('<nav class="lab-jumps" data-st-paper-jumps="v1" aria-label="논문 리서치 목차">'
+                   '<a href="#research-tracks">연구 트랙</a><a href="#browse-title">논문 서재</a>'
+                   '<a href="../research/index.html?view=latest">최신 실험</a></nav>')
+            text = text.replace('<section id="research-tracks"', row + '<section id="research-tracks"', 1)
     return decorate_theme(text)
 
 def comparison_chart(labels: list[str], values: list[float], lower: float, upper: float, precision: int) -> str:

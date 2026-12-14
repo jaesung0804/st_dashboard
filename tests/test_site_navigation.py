@@ -71,6 +71,25 @@ class NavigationTests(unittest.TestCase):
             self.assertEqual(portfolio.read_text(encoding="utf-8"), home)
             self.assertEqual((root / "research/index.html").read_text(encoding="utf-8"), research)
 
+    def test_public_tabs_share_a_panel_and_retire_detached_candidate_menu(self):
+        fixture = ('<html><head></head><body><header class="site-header"><nav>old</nav></header>'
+                   '<details class="st-section-nav"><summary>후보 선별 목차</summary><nav>old</nav></details>'
+                   '<main id="main" class="investment-main"><section class="investment-intro"><h1>후보</h1></section>'
+                   '<div class="research-notice">notice</div><section id="comparison">symbols</section></main></body></html>')
+        rendered = decorate(fixture, "investment/index.html")
+        self.assertIn('data-st-primary-panel="investment"', rendered)
+        self.assertIn('class="investment-intro st-tab-hero"', rendered)
+        self.assertEqual(rendered.count('data-st-candidate-jumps="v1"'), 1)
+        self.assertNotIn('후보 선별 목차', rendered)
+        self.assertLess(rendered.index('<main'), rendered.index('data-st-candidate-jumps'))
+        self.assertIn('symbols', rendered)
+        self.assertEqual(decorate(rendered, "investment/index.html"), rendered)
+        papers = fixture.replace('investment-intro', 'papers-intro').replace('<div class="research-notice">notice</div>', '<section class="paper-tracks">tracks</section>')
+        paper_page = decorate(papers, "papers/index.html")
+        self.assertIn('class="papers-intro st-tab-hero"', paper_page)
+        self.assertIn('data-st-paper-jumps="v1"', paper_page)
+        self.assertEqual(decorate(paper_page, "papers/index.html"), paper_page)
+
     def test_reports_with_implicit_body_keep_their_content(self):
         source = '<html lang="ko"><meta charset="utf-8"><style>nav{display:flex}</style><main><h1>Report</h1><a href="./">Back</a></main>'
         result = decorate(source, "portfolio/return-risk.html")
