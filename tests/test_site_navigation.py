@@ -35,7 +35,7 @@ class NavigationTests(unittest.TestCase):
         self.assertIn(payload, result)
         self.assertEqual(result.count('id="theme"'), 1)
         self.assertIn('href="../investment/"', result)
-        self.assertIn('href="../research/"', result)
+        self.assertIn('href="../research/index.html?view=latest"', result)
         self.assertEqual(decorate(result, "portfolio/index.html"), result)
 
     def test_latest_research_is_linked_and_rebuilt_without_touching_account_data(self):
@@ -55,7 +55,7 @@ class NavigationTests(unittest.TestCase):
             self.assertNotIn('href="../portfolio/"', menu)
             self.assertNotIn('href="portfolio/"', root_entry())
             self.assertIn('href="../portfolio/" data-archive="virtual-account"', research)
-            self.assertIn('href="../research/" aria-current="page"', research)
+            self.assertIn('href="../research/index.html?view=latest" aria-current="page"', research)
             for anchor in ("model", "orders", "markets", "positions", "data", "value", "archive"):
                 self.assertIn(f'href="#{anchor}"', research)
                 self.assertIn(f'id="{anchor}"', research)

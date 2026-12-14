@@ -7,13 +7,13 @@ import json
 import re
 from pathlib import Path
 from dashboard_theme import decorate_theme, theme_head_script
-VERSION = "20261215-research-archive"
+VERSION = "20261215-nav-direct"
 ASSETS = Path(__file__).resolve().parent / "dashboard_web"
 
 def header(prefix: str, active: str, theme: str = "") -> str:
-    items = (("research", "research/", "최신 실험"), ("investment", "investment/", "장기 후보"), ("papers", "papers/", "논문 리서치"))
+    items = (("research", "research/index.html?view=latest", "최신 실험"), ("investment", "investment/", "장기 후보"), ("papers", "papers/", "논문 리서치"))
     links = "".join(f'<a href="{prefix}{path}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, path, label in items)
-    return f'<header id="st-site-header"><div class="st-header-inner"><a class="st-brand" href="{prefix}index.html">ST <strong>Research</strong></a><nav class="st-primary" aria-label="주요 메뉴">{links}</nav>{theme}</div></header>'
+    return f'<header id="st-site-header"><div class="st-header-inner"><a class="st-brand" href="{prefix}research/index.html?view=latest">ST <strong>Research</strong></a><nav class="st-primary" aria-label="주요 메뉴">{links}</nav>{theme}</div></header>'
 
 def root_entry() -> str:
     return """<!doctype html><html lang="ko" data-portfolio-entry="v1"><head>
@@ -24,7 +24,7 @@ const target=new URL(stock?'investment/':'research/',location.href);
 if(stock)target.searchParams.set('q',stock.slice(0,100));else target.hash=location.hash;
 location.replace(target.href);})();</script>
 <noscript><meta http-equiv="refresh" content="0;url=research/"></noscript></head>
-<body><p><a href="research/">대표 모형·최신 실험</a> · <a href="investment/">장기 투자 후보 찾기</a></p></body></html>
+<body><p><a href="research/index.html?view=latest">대표 모형·최신 실험</a> · <a href="investment/">장기 투자 후보 찾기</a></p></body></html>
 """.replace('@@THEME_HEAD@@', theme_head_script())
 
 def decorate(text: str, relative: str) -> str:
@@ -75,7 +75,7 @@ def decorate(text: str, relative: str) -> str:
     if relative.startswith("portfolio/") and relative != "portfolio/index.html":
         text = text.replace("<main", '<main data-st-archive="true"', 1) if 'data-st-archive="true"' not in text else text
     if relative == "portfolio/index.html":
-        teaser = ('<aside class="st-lab-teaser" data-st-lab-teaser="v1"><a href="../research/">'
+        teaser = ('<aside class="st-lab-teaser" data-st-lab-teaser="v1"><a href="../research/index.html?view=latest">'
                   '이전 가상계좌 기록 · 최신 모형의 운용 성과가 아닙니다 · 최신 실험 보기</a></aside>')
         text = re.sub(r'<aside class="st-lab-teaser" data-st-lab-teaser="v1">.*?</aside>', '', text, flags=re.S)
         text = re.sub(r'(<main\b[^>]*>)', lambda match: match.group(1) + teaser, text, count=1)
