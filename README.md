@@ -1,6 +1,19 @@
-# ai_stock_assistant
+# 한국·미국 주식 연구 대시보드
 
-**[대시보드 공개 페이지 바로가기](https://jaesung0804.github.io/st_dashboard/)**
+[공개 대시보드](https://jaesung0804.github.io/st_dashboard/) · [2026년 12월 연구 업데이트](docs/research-update-2026-12.md)
+
+한국·미국 주식의 조기경보, 포트폴리오 주문 탐색, 기업가치 평가를 각각 검증합니다. 공개 화면의 운영 신호와 연구 단계의 모의 결과를 구분합니다.
+
+| 분야 | 무엇을 하는가 | 현재 상태 |
+| --- | --- | --- |
+| 조기경보·재무 | 고정된 시점의 가격 신호와 공시 기반 재무지표를 조회합니다. | 기존 운영 유지 |
+| 포트폴리오 탐색 | 하루 전체 정수주 주문을 한 선택으로 보고, 무거래와 대조합니다. | 원장과 채점 검증 중이며 심층 탐색의 일관된 우위는 미입증 |
+| 한미 데이터 | 당시 종목·공시·거래 상태·기업행위·환율을 연결합니다. | 미국 과거 명부·상장폐지 정산·공시 시점 보완 중 |
+| 기업가치 | 시장 주가를 보기 전에 정상화 이익과 투자 시나리오를 고정합니다. | 방법론 검증 중이며 확정 적정가는 미공개 |
+
+포트폴리오 연구는 같은 입금 조건에서 원화 현금과 원화 환산 VOO를 비교합니다. 실주문, 실계좌 연동, 운영 모델 교체는 포함하지 않습니다.
+
+## 기존 대시보드와 재현 문서
 
 미국 투자회사 3개·9팀의 [시뮬레이션 화면](https://jaesung0804.github.io/st_dashboard/simulation/)과 [89개 실험·조직 운영 기록](docs/INVESTMENT_REPLAY_SESSION_20260910.md)을 추가했습니다. 직원별 전략·승인 근거와 공통 운영조정팀을 확인할 수 있습니다. 기존 [1차 설계](docs/INVESTMENT_REPLAY.md)와 [첫 실행 결과](docs/replays/2026-09-10-v1/report.md)도 보존합니다. 과거 연구용이며 별도 유료 AI API를 호출하지 않습니다.
 
@@ -19,7 +32,7 @@
 
 현재 종목 화면의 재무자료는 기존 Oracle DB의 기업별 기록에서 계산합니다. 재무 값·보고기간·공시 식별자·출처 해시·확인 시각은 DB에 저장하고 수정 이력도 보존합니다. 공개 페이지에는 계산된 비율과 자료 기준만 배포하며, DB 토큰이나 원본 재무제표를 보내지 않습니다.
 
-`Collect dated financial statements`는 매일 한국 시각 02:20에 시장별 최대 600개 기업을 오래 확인하지 않은 순서로 갱신합니다. 모든 종목의 일일 갱신을 뜻하지 않으며, 실패·미제공 자료는 기존 성공 값을 지우지 않습니다. 기존 자료 이관은 같은 작업의 `bootstrap`, 특정 기업 재수집은 `refresh`의 `tickers` 입력으로 명시적으로 실행합니다. 최초 이관이 없는 환경에서는 빈 자료로 시작하지 않고 실패합니다.
+`Collect dated financial statements`의 일일 예약 실행은 중지됐으며 수동 실행이 가능합니다. 실패·미제공 자료는 기존 성공 값을 지우지 않습니다. 기존 자료 이관은 같은 작업의 `bootstrap`, 특정 기업 재수집은 `refresh`의 `tickers` 입력으로 명시적으로 실행합니다. 최초 이관이 없는 환경에서는 빈 자료로 시작하지 않고 실패합니다.
 
 기존 보관본은 검증된 `pipeline-state`에서 임시로 복원한 뒤 DB에 이관합니다. 신규 재무 수집은 원본 CSV나 Git 상태 브랜치를 누적하지 않습니다. 영구 보관된 과거 스냅샷은 복구 근거로 유지합니다. 화면의 `고정 실험 원본`은 기존 예측·시나리오·재무 의견을 그대로 보존하며 현재 재무지표 갱신은 모델을 재학습하지 않습니다.
 
@@ -95,7 +108,7 @@ Each market restores verified state, collects prices, infers new signal dates wi
 
 The [2026-09-11 market health review](docs/MARKET_HEALTH_REVIEW_20260911.md) explains the Korean pooled AUC versus same-date selection results, the US partially available session failure, and the remaining SQL migration work. Public aggregate evidence is linked from the report; raw prices and model binaries remain outside Git.
 
-The production model uses causal price features. A separate daily `Collect dated financial statements` workflow refreshes Oracle financial records and public display metrics using the OpenDART secret; it does not change frozen model inputs or predictions. The commands above remain the legacy research collection path.
+The production model uses causal price features. The separate `Collect dated financial statements` workflow updates financial records and public display metrics without changing frozen model inputs or predictions. Scheduled collection is paused; manual runs remain available. The commands above remain the legacy research collection path.
 
 Build the lightweight Pages bundle locally:
 
