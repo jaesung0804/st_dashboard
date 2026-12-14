@@ -7,11 +7,11 @@ import json
 import re
 from pathlib import Path
 from dashboard_theme import decorate_theme, theme_head_script
-VERSION = "20261215-research"
+VERSION = "20261215-research-archive"
 ASSETS = Path(__file__).resolve().parent / "dashboard_web"
 
 def header(prefix: str, active: str, theme: str = "") -> str:
-    items = (("portfolio", "portfolio/", "포트폴리오"), ("investment", "investment/", "장기 후보"), ("research", "research/", "최신 실험"), ("papers", "papers/", "논문 리서치"))
+    items = (("research", "research/", "최신 실험"), ("investment", "investment/", "장기 후보"), ("papers", "papers/", "논문 리서치"))
     links = "".join(f'<a href="{prefix}{path}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, path, label in items)
     return f'<header id="st-site-header"><div class="st-header-inner"><a class="st-brand" href="{prefix}index.html">ST <strong>Research</strong></a><nav class="st-primary" aria-label="주요 메뉴">{links}</nav>{theme}</div></header>'
 
@@ -24,7 +24,7 @@ const target=new URL(stock?'investment/':'research/',location.href);
 if(stock)target.searchParams.set('q',stock.slice(0,100));else target.hash=location.hash;
 location.replace(target.href);})();</script>
 <noscript><meta http-equiv="refresh" content="0;url=research/"></noscript></head>
-<body><p><a href="research/">대표 모형·최신 실험</a> · <a href="portfolio/">가상 포트폴리오</a> · <a href="investment/">장기 투자 후보 찾기</a></p></body></html>
+<body><p><a href="research/">대표 모형·최신 실험</a> · <a href="investment/">장기 투자 후보 찾기</a></p></body></html>
 """.replace('@@THEME_HEAD@@', theme_head_script())
 
 def decorate(text: str, relative: str) -> str:
@@ -32,7 +32,7 @@ def decorate(text: str, relative: str) -> str:
     if relative.startswith("simulation/"):
         # Older simulation bundles kept their separate header below the shared one.
         text = re.sub(r'<header><div class="wrap top">.*?</header>', '', text, flags=re.S)
-    active = "papers" if relative.startswith("papers/") else ("portfolio" if relative == "portfolio/index.html" else ("investment" if relative.startswith("investment/") or "lgbm_" in relative else "research"))
+    active = "papers" if relative.startswith("papers/") else ("" if relative == "portfolio/index.html" else ("investment" if relative.startswith("investment/") or "lgbm_" in relative else "research"))
     theme_match = re.search(r'<button\b[^>]*id="(?:theme|themeToggle)"[^>]*>.*?</button>', text, re.S)
     theme = theme_match.group(0) if theme_match else '<button id="themeToggle" type="button" aria-pressed="false">다크모드</button>'
     shared = header(prefix, active, theme)
@@ -76,7 +76,7 @@ def decorate(text: str, relative: str) -> str:
         text = text.replace("<main", '<main data-st-archive="true"', 1) if 'data-st-archive="true"' not in text else text
     if relative == "portfolio/index.html":
         teaser = ('<aside class="st-lab-teaser" data-st-lab-teaser="v1"><a href="../research/">'
-                  '12월 최신 실험 보기 · 1천·1만 번 탐색, 한·미 전략, 데이터 검증</a></aside>')
+                  '이전 가상계좌 기록 · 최신 모형의 운용 성과가 아닙니다 · 최신 실험 보기</a></aside>')
         text = re.sub(r'<aside class="st-lab-teaser" data-st-lab-teaser="v1">.*?</aside>', '', text, flags=re.S)
         text = re.sub(r'(<main\b[^>]*>)', lambda match: match.group(1) + teaser, text, count=1)
     return decorate_theme(text)

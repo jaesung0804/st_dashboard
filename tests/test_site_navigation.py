@@ -50,7 +50,11 @@ class NavigationTests(unittest.TestCase):
             research = (root / "research/index.html").read_text(encoding="utf-8")
             self.assertIn(payload, home)
             self.assertEqual(home.count('data-st-lab-teaser="v1"'), 1)
-            self.assertIn('href="../research/">12월 최신 실험', home)
+            self.assertIn('이전 가상계좌 기록', home)
+            menu = research.split('<nav class="st-primary"', 1)[1].split('</nav>', 1)[0]
+            self.assertNotIn('href="../portfolio/"', menu)
+            self.assertNotIn('href="portfolio/"', root_entry())
+            self.assertIn('href="../portfolio/" data-archive="virtual-account"', research)
             self.assertIn('href="../research/" aria-current="page"', research)
             for anchor in ("model", "orders", "markets", "positions", "data", "value", "archive"):
                 self.assertIn(f'href="#{anchor}"', research)
