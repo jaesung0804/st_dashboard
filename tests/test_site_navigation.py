@@ -38,6 +38,35 @@ class NavigationTests(unittest.TestCase):
         self.assertIn('href="../research/"', result)
         self.assertEqual(decorate(result, "portfolio/index.html"), result)
 
+    def test_latest_research_is_linked_and_rebuilt_without_touching_account_data(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            portfolio = root / "portfolio" / "index.html"
+            portfolio.parent.mkdir()
+            payload = '<script id="portfolio-data" type="application/json">{"frozen":"keep"}</script>'
+            portfolio.write_text('<html><head></head><body><main>Existing</main>' + payload + '</body></html>', encoding="utf-8")
+            sync(root)
+            home = portfolio.read_text(encoding="utf-8")
+            research = (root / "research/index.html").read_text(encoding="utf-8")
+            self.assertIn(payload, home)
+            self.assertEqual(home.count('data-st-lab-teaser="v1"'), 1)
+            self.assertIn('href="../research/">12월 최신 실험', home)
+            self.assertIn('href="../research/" aria-current="page"', research)
+            for anchor in ("model", "orders", "markets", "positions", "data", "value", "archive"):
+                self.assertIn(f'href="#{anchor}"', research)
+                self.assertIn(f'id="{anchor}"', research)
+            self.assertNotIn("@@", research)
+            self.assertIn("stock?'investment/':'research/'", root_entry())
+            self.assertIn('C = 0.40 P + 0.35 G + 0.25 V', research)
+            self.assertIn('기산텔레콤 5,842주', research)
+            self.assertIn('−7.52%', research)
+            self.assertIn('+5.785%', research)
+            self.assertIn('46.80% → 46.84%', research)
+            self.assertTrue((root / "research-evidence.css").is_file())
+            sync(root)
+            self.assertEqual(portfolio.read_text(encoding="utf-8"), home)
+            self.assertEqual((root / "research/index.html").read_text(encoding="utf-8"), research)
+
     def test_reports_with_implicit_body_keep_their_content(self):
         source = '<html lang="ko"><meta charset="utf-8"><style>nav{display:flex}</style><main><h1>Report</h1><a href="./">Back</a></main>'
         result = decorate(source, "portfolio/return-risk.html")

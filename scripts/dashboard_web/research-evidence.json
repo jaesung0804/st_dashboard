@@ -1,0 +1,73 @@
+{
+  "as_of": "2026-12-15",
+  "account_sample": {
+    "n": 9,
+    "unit": "%",
+    "labels": [
+      "무거래",
+      "첫 제안",
+      "1천 탐색",
+      "1만 탐색"
+    ],
+    "values": [
+      -7.52,
+      -2.43,
+      -1,
+      -2
+    ]
+  },
+  "year_end": {
+    "states": 10,
+    "missed_better": 7
+  },
+  "sectors": [
+    {
+      "title": "한국 · 평가 시작월 8개",
+      "labels": [
+        "신규 S6",
+        "기존 B"
+      ],
+      "values": [
+        0.956,
+        2.73
+      ]
+    },
+    {
+      "title": "미국 · 평가 시작월 17개",
+      "labels": [
+        "신규 S6",
+        "기존 B",
+        "원화 VOO"
+      ],
+      "values": [
+        4.515,
+        4.569,
+        5.785
+      ]
+    }
+  ],
+  "us_data": {
+    "denominator": 250676,
+    "before": 117328,
+    "after": 117409,
+    "retrospective_only": 5436
+  },
+  "universe": {
+    "before": 3065,
+    "after": 3091
+  },
+  "reference_b": {
+    "labels": [
+      "성장·현금 B",
+      "원화 현금",
+      "원화 VOO",
+      "기존 보유"
+    ],
+    "values": [
+      4.63,
+      -0.15,
+      3.15,
+      1.09
+    ]
+  }
+}

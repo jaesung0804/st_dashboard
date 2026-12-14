@@ -1,6 +1,6 @@
 # 한국·미국 주식 연구 대시보드
 
-[공개 대시보드](https://jaesung0804.github.io/st_dashboard/) · [2026년 12월 연구 업데이트](docs/research-update-2026-12.md)
+[대표 모형·최신 실험 대시보드](https://jaesung0804.github.io/st_dashboard/) · [가상 포트폴리오](https://jaesung0804.github.io/st_dashboard/portfolio/) · [2026년 12월 연구 업데이트](docs/research-update-2026-12.md)
 
 한국·미국 주식의 조기경보, 포트폴리오 주문 탐색, 기업가치 평가를 각각 검증합니다. 공개 화면의 운영 신호와 연구 단계의 모의 결과를 구분합니다.
 

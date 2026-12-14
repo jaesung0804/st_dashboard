@@ -7,24 +7,24 @@ import json
 import re
 from pathlib import Path
 from dashboard_theme import decorate_theme, theme_head_script
-VERSION = "20261011-papers"
+VERSION = "20261215-research"
 ASSETS = Path(__file__).resolve().parent / "dashboard_web"
 
 def header(prefix: str, active: str, theme: str = "") -> str:
-    items = (("portfolio", "portfolio/", "포트폴리오"), ("investment", "investment/", "장기 후보"), ("research", "research/", "연구 기록"), ("papers", "papers/", "논문 리서치"))
+    items = (("portfolio", "portfolio/", "포트폴리오"), ("investment", "investment/", "장기 후보"), ("research", "research/", "최신 실험"), ("papers", "papers/", "논문 리서치"))
     links = "".join(f'<a href="{prefix}{path}"' + (' aria-current="page"' if key == active else '') + f'>{label}</a>' for key, path, label in items)
-    return f'<header id="st-site-header"><div class="st-header-inner"><a class="st-brand" href="{prefix}portfolio/">ST <strong>Research</strong></a><nav class="st-primary" aria-label="주요 메뉴">{links}</nav>{theme}</div></header>'
+    return f'<header id="st-site-header"><div class="st-header-inner"><a class="st-brand" href="{prefix}index.html">ST <strong>Research</strong></a><nav class="st-primary" aria-label="주요 메뉴">{links}</nav>{theme}</div></header>'
 
 def root_entry() -> str:
     return """<!doctype html><html lang="ko" data-portfolio-entry="v1"><head>
 <meta charset="utf-8">@@THEME_HEAD@@<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ST Research · 포트폴리오</title><link rel="stylesheet" href="site-nav.css?v=20261011">
+<title>ST Research · 대표 모형과 최신 실험</title><link rel="stylesheet" href="site-nav.css?v=20261215-research">
 <script>(()=>{const q=new URLSearchParams(location.search);const stock=q.get('q')||q.get('ticker');
-const target=new URL(stock?'investment/':'portfolio/',location.href);
+const target=new URL(stock?'investment/':'research/',location.href);
 if(stock)target.searchParams.set('q',stock.slice(0,100));else target.hash=location.hash;
 location.replace(target.href);})();</script>
-<noscript><meta http-equiv="refresh" content="0;url=portfolio/"></noscript></head>
-<body><p><a href="portfolio/">포트폴리오 열기</a> · <a href="investment/">장기 투자 후보 찾기</a> · <a href="research/">연구 기록</a></p></body></html>
+<noscript><meta http-equiv="refresh" content="0;url=research/"></noscript></head>
+<body><p><a href="research/">대표 모형·최신 실험</a> · <a href="portfolio/">가상 포트폴리오</a> · <a href="investment/">장기 투자 후보 찾기</a></p></body></html>
 """.replace('@@THEME_HEAD@@', theme_head_script())
 
 def decorate(text: str, relative: str) -> str:
@@ -74,17 +74,54 @@ def decorate(text: str, relative: str) -> str:
         text = text.replace("원화 기준 통합 점수 · 약 3개월 전망", "장기 투자 후보 선별용 · 기존 약 3개월 전망")
     if relative.startswith("portfolio/") and relative != "portfolio/index.html":
         text = text.replace("<main", '<main data-st-archive="true"', 1) if 'data-st-archive="true"' not in text else text
+    if relative == "portfolio/index.html":
+        teaser = ('<aside class="st-lab-teaser" data-st-lab-teaser="v1"><a href="../research/">'
+                  '12월 최신 실험 보기 · 1천·1만 번 탐색, 한·미 전략, 데이터 검증</a></aside>')
+        text = re.sub(r'<aside class="st-lab-teaser" data-st-lab-teaser="v1">.*?</aside>', '', text, flags=re.S)
+        text = re.sub(r'(<main\b[^>]*>)', lambda match: match.group(1) + teaser, text, count=1)
     return decorate_theme(text)
 
+def comparison_chart(labels: list[str], values: list[float], lower: float, upper: float, precision: int) -> str:
+    if len(labels) != len(values) or not lower <= 0 <= upper or lower >= upper or not all(lower <= n <= upper for n in values):
+        raise ValueError("Invalid research chart scale or series")
+    def position(value: float) -> float:
+        return (value - lower) / (upper - lower) * 100
+    rows = []
+    for label, value in zip(labels, values):
+        x = min(position(value), position(0))
+        width = abs(position(value) - position(0))
+        kind = " negative" if value < 0 else ""
+        display = f"{value:+.{precision}f}%".replace("-", "−")
+        rows.append(f'<li class="lab-bar-row"><span>{html.escape(label)}</span>'
+                    f'<span aria-hidden="true" class="lab-track" style="--zero:{position(0):.3f}%;">'
+                    f'<span class="lab-fill{kind}" style="--left:{x:.3f}%;--width:{width:.3f}%;"></span></span>'
+                    f'<data value="{value:g}">{display}</data></li>')
+    return '<ul class="lab-chart" aria-label="모의 수익률 비교">' + "".join(rows) + '</ul>'
+
+
 def research_page() -> str:
-    return """<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>연구 기록 · ST Research</title><style>body{margin:0;background:var(--bg,#f5f7f9);color:var(--ink,#193044)}</style></head><body><main class="st-research-main"><p>ST RESEARCH · RESEARCH ARCHIVE</p><h1>연구 결과와 이전 기록</h1><p>완료된 실험과 설명은 이곳에서 찾습니다. 메인 포트폴리오의 현재 상태와 각 실험의 기간·가정은 구분해서 확인하세요.</p><div class="st-cards">
-<article><h2>포트폴리오 모델</h2><p>수익 예측, 비중 결정과 남아 있는 구현 과제를 확인합니다.</p><a href="../portfolio/model.html">모델 구조·검증 현황 →</a></article>
-<article><h2>정수 주수·원화 총자산</h2><p>2025.10–2026.09 · 여섯 계좌의 적립식 성과, 비용과 체결 후 위험.</p><a href="../portfolio/whole-wealth-paper.html">최근 완료 보고서 →</a></article>
-<article><h2>후보 선택 비교</h2><p>같은 점수의 종목을 포함하는 방식에 따른 여덟 조건 비교.</p><a href="../portfolio/candidate-comparison.html">후보 선택 실험 →</a></article>
-<article><h2>기존 포트폴리오 실험</h2><p>이전 설계와 수익·변동성 비교를 보존합니다.</p><a href="../portfolio/paper.html">기존 보고서 →</a><br><a href="../portfolio/return-risk.html">수익·위험 비교 →</a></article>
-<article><h2>과거 예측 기록</h2><p>한국·미국 기존 모형의 날짜별 신호와 검증 기록.</p><a href="../history.html">예측 기록 →</a></article>
-<article><h2>투자 시뮬레이션</h2><p>기존 회사·팀별 전략 비교와 운영 기록.</p><a href="../simulation/">시뮬레이션 →</a></article>
-</div></main></body></html>"""
+    evidence = json.loads((ASSETS / "research-evidence.json").read_text(encoding="utf-8"))
+    template = (ASSETS / "research.html").read_text(encoding="utf-8")
+    accounts, year_end, coverage, universe = (evidence[key] for key in ("account_sample", "year_end", "us_data", "universe"))
+    markets = []
+    for market in evidence["sectors"]:
+        chart = comparison_chart(market["labels"], market["values"], 0, 6, 3)
+        markets.append(f'<article><h3>{html.escape(market["title"])}</h3>{chart}</article>')
+    return (
+        template.replace("@@DATE@@", html.escape(evidence["as_of"]))
+        .replace("@@ORDERS_CHART@@", comparison_chart(accounts["labels"], accounts["values"], -8, 0, 2))
+        .replace("@@ACCOUNT_COUNT@@", str(accounts["n"]))
+        .replace("@@MISSED@@", f'{year_end["missed_better"]} / {year_end["states"]}')
+        .replace("@@MARKET_CHARTS@@", "".join(markets))
+        .replace("@@REFERENCE_CHART@@", comparison_chart(evidence["reference_b"]["labels"], evidence["reference_b"]["values"], -1, 5, 2))
+        .replace("@@UNIVERSE@@", f'{universe["before"]:,} → {universe["after"]:,}')
+        .replace("@@COVERAGE@@", f'{coverage["before"]/coverage["denominator"]:.2%} → {coverage["after"]/coverage["denominator"]:.2%}')
+        .replace("@@DENOM@@", f'{coverage["denominator"]:,}')
+        .replace("@@FIN_BEFORE@@", f'{coverage["before"]:,}')
+        .replace("@@FIN_AFTER@@", f'{coverage["after"]:,}')
+        .replace("@@RETRO@@", f'{coverage["retrospective_only"]:,}')
+    )
+
 
 def sync(root: Path) -> None:
     root.mkdir(parents=True, exist_ok=True)
@@ -93,6 +130,7 @@ def sync(root: Path) -> None:
     if not (root / "portfolio" / "index.html").is_file():
         return
     (root / "site-nav.css").write_bytes((ASSETS / "site-nav.css").read_bytes())
+    (root / "research-evidence.css").write_bytes((ASSETS / "research-evidence.css").read_bytes())
     # Upgrade all existing HTML, including standalone experimental reports.
     for path in root.rglob("*.html"):
         rel = path.relative_to(root).as_posix()
